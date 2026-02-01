@@ -249,6 +249,15 @@ module RSpec::Core
     # @attr message [String] the message
     MessageNotification = Struct.new(:message)
 
+    class IncompleteSuiteNotification
+      def fully_formatted
+        ::RSpec::Core::Formatters::ConsoleCodes.wrap(
+          "\n\nThe suite was interrupted by a SystemExit; not all examples were run.\n",
+          RSpec.configuration.failure_color
+        )
+      end
+    end
+
     # The `SeedNotification` holds the seed used to randomize examples and
     # whether that seed has been used or not.
     #

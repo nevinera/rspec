@@ -11,7 +11,7 @@ module RSpec
       # @see RSpec::Core::Reporter
       class BaseTextFormatter < BaseFormatter
         Formatters.register self,
-                            :message, :dump_summary, :dump_failures, :dump_pending, :seed
+                            :message, :dump_summary, :dump_failures, :dump_pending, :seed, :warn_about_incomplete_suite
 
         # @api public
         #
@@ -41,6 +41,10 @@ module RSpec
         #   example_count, failure_count and pending_count
         def dump_summary(summary)
           output.puts summary.fully_formatted
+        end
+
+        def warn_about_incomplete_suite(notification)
+          output.puts notification.fully_formatted
         end
 
         # @private

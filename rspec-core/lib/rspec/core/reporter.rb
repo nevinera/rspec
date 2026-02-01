@@ -8,7 +8,7 @@ module RSpec::Core
         :close, :deprecation, :deprecation_summary, :dump_failures, :dump_pending,
         :dump_profile, :dump_summary, :example_failed, :example_group_finished,
         :example_group_started, :example_passed, :example_pending, :example_started,
-        :message, :seed, :start, :start_dump, :stop, :example_finished
+        :message, :seed, :start, :start_dump, :stop, :example_finished, :warn_about_incomplete_suite
       ])
 
     def initialize(configuration)
@@ -72,6 +72,9 @@ module RSpec::Core
       start(expected_example_count)
       begin
         yield self
+      rescue SystemExit
+        @caught_system_exit = true
+        raise
       ensure
         finish
       end
@@ -186,6 +189,7 @@ module RSpec::Core
         notify :dump_summary, Notifications::SummaryNotification.new(@duration, @examples, @failed_examples,
                                                                      @pending_examples, @load_time,
                                                                      @non_example_exception_count)
+        notify :warn_about_incomplete_suite, Notifications::IncompleteSuiteNotification.new if @caught_system_exit
         notify :seed, Notifications::SeedNotification.new(@configuration.seed, seed_used?)
       end
     end
